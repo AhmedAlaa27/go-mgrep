@@ -1,0 +1,4 @@
+GET /gopher
+POST /users
+Gopher (capital G, should NOT match)
+delete gopher

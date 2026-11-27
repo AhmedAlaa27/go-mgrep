@@ -1,0 +1,2 @@
+file 06
+gopher in file 06

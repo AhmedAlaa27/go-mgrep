@@ -27,15 +27,6 @@ type Result struct {
 // Each worker loops until entries is closed or ctx is cancelled. Error entries
 // are forwarded as results; files are searched, and counted only if search reports
 // they were actually searched (opened and not binary).
-//
-// Notes:
-//   - Q: Why not a plain `for e := range entries`? range ignores ctx: after Ctrl+C the
-//     worker keeps draining buffered entries, and only stops once the walker closes the channel.
-//   - Q: Should a file that failed to open count as "searched"? No it shouldn't.
-//   - Q: Why must the closer run in its own goroutine and not in Pool or main directly?
-//     Because wg.Wait() blocks until all workers are done, and we need to return results
-//     immediately so main can start reading from it. Waiting in Pool would also deadlock:
-//     workers block on a full results channel that nobody is receiving from yet.
 func Pool(ctx context.Context, n int, query string, entries <-chan worklist.Entry, counter *worklist.Counter) <-chan Result {
 	results := make(chan Result, n)
 	var wg sync.WaitGroup
@@ -89,12 +80,6 @@ func Pool(ctx context.Context, n int, query string, entries <-chan worklist.Entr
 // Every send selects on ctx.Done(), so a cancelled search never blocks on a full results channel.
 // Each line also checks ctx.Err(), so Ctrl+C stops a long scan even when nothing matches.
 // After the loop, scanner.Err() reports read errors and bufio.ErrTooLong (lines over 64KB).
-//
-// Notes:
-//   - Q: Why defer f.Close() after the error check, not before it? If Open fails there is no
-//     file to close (f is nil). Only defer the cleanup of a resource you actually acquired.
-//   - Q: Do line numbers start at 0 or 1? 1, like editors and grep. lineNum starts at 0 and is
-//     incremented at the top of the loop, so the first line read is line 1.
 func search(ctx context.Context, path, query string, results chan<- Result) bool {
 	f, err := os.Open(path)
 	if err != nil {

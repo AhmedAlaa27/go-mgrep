@@ -25,7 +25,6 @@ type Counter struct {
 }
 
 // Inc adds one to the counter.
-// Q: Why a pointer receiver? What would a value receiver lock? Because we want to mutate the Counter, not a copy of it.
 func (c *Counter) Inc() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -43,7 +42,6 @@ func (c *Counter) Value() int {
 // and sends every file it finds on the returned channel.
 // If root is a regular file, it is the only entry sent. A missing or non-regular
 // root is sent as an error entry.
-// Q: Why return `<-chan Entry` and not `chan Entry`? Because it's a read-only channel, and we don't want the caller to be able to close it or send to it.
 func Walk(ctx context.Context, root string, buf int) <-chan Entry {
 	out := make(chan Entry, buf)
 	go func() {

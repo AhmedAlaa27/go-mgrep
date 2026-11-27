@@ -29,23 +29,6 @@ var version = "dev"
 //
 // Matches go to stdout; errors and the summary go to stderr, so stdout stays safe to pipe.
 // -v turns on pipeline logs (walker, workers, closer) on stderr, with microsecond timestamps.
-//
-// Notes:
-//   - Q: Reject an empty query? Yes: strings.Contains(s, "") is always true, so it would print every line.
-//   - Q: What if root is a file? It is searched alone (handled in worklist.Walk).
-//   - Q: Where is os.Exit unsafe? Anywhere after `defer stop()`: os.Exit skips deferred calls.
-//     The only os.Exit here runs before any defer exists.
-//   - Q: Why pass &counter? Counter holds a sync.Mutex. A copy would lock its own mutex and
-//     count into its own n, so workers would not share one counter (go vet copylocks flags it).
-//   - Q: Is reading the counter after the range a race? No. Every Inc happens before its
-//     worker's wg.Done → wg.Wait returns → close(results) → range ends → Value. That chain
-//     orders every write before the read. Value still locks, which is cheap and always safe.
-//   - Logs come from many goroutines at once, yet lines never interleave: log.Logger guards
-//     every write with its own mutex.
-//   - The update check runs in its own goroutine, alongside the search, so it usually costs
-//     nothing. Its channel has a buffer of 1 so the goroutine can always send and exit, even if
-//     main never receives. main's receive at the end waits at most ~1s (the check's HTTP
-//     timeout), and only on the once-a-day run that actually goes to the network.
 func main() {
 	verbose := flag.Bool("v", false, "log pipeline activity to stderr")
 	showVersion := flag.Bool("version", false, "print the version and exit")
@@ -69,6 +52,8 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
+	// The update check runs alongside the search. The buffer lets it send and exit even if
+	// main returns early; the final receive waits at most the check's 1s HTTP timeout.
 	notice := make(chan string, 1)
 	go func() { notice <- update.Check(ctx, resolveVersion()) }()
 

@@ -10,8 +10,8 @@ import (
 	"os/signal"
 	"runtime"
 
-	"mgrep/worker"
-	"mgrep/worklist"
+	"github.com/AhmedAlaa27/go-mgrep/worker"
+	"github.com/AhmedAlaa27/go-mgrep/worklist"
 )
 
 const usage = "usage: mgrep [-v] search_string search_dir"

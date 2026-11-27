@@ -1,3 +1,3 @@
-module mgrep
+module github.com/AhmedAlaa27/go-mgrep
 
-go 1.27.4
+go 1.22

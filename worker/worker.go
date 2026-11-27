@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"mgrep/worklist"
+	"github.com/AhmedAlaa27/go-mgrep/worklist"
 )
 
 // Result is a single match or an error. It is the ONLY thing main prints.

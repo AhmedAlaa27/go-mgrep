@@ -74,7 +74,7 @@ mgrep -version
 ```
 
 | Option | Description |
-|---|---|
+| --- | --- |
 | `search_string` | Text to search for. Case-sensitive. Must not be empty. |
 | `search_dir` | Directory to search recursively. A single file also works. |
 | `-v` | Log pipeline activity (walker, workers, shutdown) to stderr, with timestamps. |
@@ -134,7 +134,7 @@ mgrep is a three-stage pipeline connected by channels. A `context` cancelled by 
 ```
 
 | Stage | Package | Role |
-|---|---|---|
+| --- | --- | --- |
 | Walker | [`worklist`](worklist/worklist.go) | A generator: one goroutine walks the tree and streams file paths over a buffered channel. |
 | Workers | [`worker`](worker/worker.go) | N goroutines search files line by line and send matches. A closer goroutine waits for all of them (`sync.WaitGroup`) and then closes `results`. |
 | Printer | [`mgrep`](mgrep/main.go) | The only goroutine that writes to stdout, so output lines never interleave. |

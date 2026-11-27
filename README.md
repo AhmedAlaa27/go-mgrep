@@ -23,14 +23,14 @@ testdata/notes.txt:3: another gopher line
 - **Pipe-friendly output.** Matches go to stdout as `path:line: text`. Errors, the summary and logs go to stderr.
 - **Clean Ctrl+C.** An interrupt stops every goroutine and still prints the summary.
 - **Update notices.** mgrep tells you when a newer release is out. It checks at most once a day and never slows down or breaks a search.
-- **Zero dependencies.** Standard library only, so a static ~2 MB binary for Linux and Windows.
+- **Zero dependencies.** Standard library only, so a single static binary (about 7 MB) for Linux and Windows.
 
 ## Installation
 
 Clone the repository, then run the installer for your system. You can read the installer first: it is a short script in the repository.
 
 - **With Go installed (1.22 or newer):** mgrep is built from source in a few seconds and nothing is downloaded.
-- **Without Go:** the prebuilt binary for your version is downloaded (about 2 MB) and its SHA-256 checksum is verified before it is installed.
+- **Without Go:** the prebuilt binary for your version is downloaded (about 7 MB) and its SHA-256 checksum is verified before it is installed.
 
 ### Linux
 
